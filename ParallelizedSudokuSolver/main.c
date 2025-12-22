@@ -14,7 +14,8 @@ bool findEmptyLocation(int[9][9], int*, int*);
 bool checkIfValid(int[9][9], int, int, int);
 bool checkIfSolutionIsCorrect(int[9][9]);
 int setSolutionBoard(int[9][9]);
-void* checkIfSolutionIsCorrectWithThreads(void*);
+void* checkIfSolutionIsCorrectWithThreadsCancel(void*);
+void* checkIfSolutionIsCorrectWithThreadsExit(void*);
 
 pthread_mutex_t lock;
 _Atomic int counter = 0;
@@ -58,20 +59,24 @@ int main(int agrc, char** argv){
 
     for(int i = 0; i < threads; i++){
         if(!stopCreatingThreads){
-            printf("Created one thread\n");
-            createdThreads++;
             pthread_t thread;
             threadptr[i] = &thread;
-            pthread_create(&thread, NULL, checkIfSolutionIsCorrectWithThreads, solutionBoardPtr);
+            pthread_create(&thread, NULL, checkIfSolutionIsCorrectWithThreadsExit, solutionBoardPtr);
+            printf("Created a thread with ID: %lu\n", thread);
+            createdThreads++;
         }
     }
 
-    for(int i = 0; i < threads; i++){
+    for(int i = 0; i < createdThreads; i++){
         pthread_join(*threadptr[i], NULL);
     }
     
 
     printf("Counter: %d\n", atomic_load(&counter));
+
+    if(!errorDetected){
+        printf("The solution is correct\n");
+    }
 
 
     return 0;
@@ -256,7 +261,7 @@ int setSolutionBoard(int sudokuBoard[9][9]){
                         6, 7, 8, 3, 9, 2, 1, 4, 5, 
                         8, 5, 7, 9, 1, 3, 2, 6, 4, 
                         9, 1, 2, 6, 8, 4, 5, 3, 7, 
-                        3, 4, 6, 5, 2, 7, 8, 9, 3 }; // Originalt 1, byttet ut med 3
+                        3, 4, 6, 5, 2, 7, 8, 9, 1 }; // Originalt 1, byttet ut med 3
     int counter = 0;
     for(int i = 0; i < 9; i++){
         for(int j = 0; j < 9; j++){
@@ -268,7 +273,7 @@ int setSolutionBoard(int sudokuBoard[9][9]){
     return 0;   
 }
 
-void* checkIfSolutionIsCorrectWithThreads(void* solutionBoardPtr){
+void* checkIfSolutionIsCorrectWithThreadsCancel(void* solutionBoardPtr){
 
     pthread_t thisThread = pthread_self();
 
@@ -292,7 +297,6 @@ void* checkIfSolutionIsCorrectWithThreads(void* solutionBoardPtr){
     while((current = atomic_load(&counter)) < 81){
         if(atomic_load(&errorDetected)){
             printf("Error detected, exiting...\n");
-            pthread_exit(NULL);
         }else if(atomic_compare_exchange_weak(&counter, &current, current + 1)){
             //printf("ThreadID: %lu added 1 to counter: %d\n", (unsigned long)thisThread, atomic_load(&counter));
             if(!(checkIfSolutionIsCorrect(((struct sudokuBoard*)solutionBoardPtr) -> board))){
@@ -301,7 +305,7 @@ void* checkIfSolutionIsCorrectWithThreads(void* solutionBoardPtr){
                     printf("Cancellation status: %d\n", isInCancellationStatus);
                     printf("ThreadID: %lu detected a mistake, stopping all threads.\n", (unsigned long)thisThread);
                     stopCreatingThreads = true;
-                    /*localCounter = 0;
+                    localCounter = 0;
                     do{
                         for(int i = 0; i < 81; i++){
                             if((!(threadIDList[i] == thisThread)) && (threadIDList[i] != 0)){
@@ -310,7 +314,53 @@ void* checkIfSolutionIsCorrectWithThreads(void* solutionBoardPtr){
                                 localCounter++;
                             }
                         }
-                    }while(localCounter < threads-1);*/
+                    }while(localCounter < threads-1);
+                    printf("Exiting... : %lu\n", thisThread);
+                    pthread_exit(NULL);
+                }else{
+                    printf("Another thread is in the cancellation procedure, going to sleep to be killed\n");
+                }
+            }
+        }
+    }
+
+
+
+    return NULL;
+}
+
+void* checkIfSolutionIsCorrectWithThreadsExit(void* solutionBoardPtr){
+
+    pthread_t thisThread = pthread_self();
+
+    bool IDstored = false;
+    int localCounter = 0;
+
+    do{
+        pthread_t availableSpot = 0;
+
+        if(atomic_compare_exchange_weak(&threadIDList[localCounter], &availableSpot, thisThread)){
+            printf("Thread ID is stored\n");
+            IDstored = true;
+        }
+        localCounter++;
+    }while(!IDstored);
+
+    int current = 0;
+    bool status = false;
+    bool errorDetectedStatus = false;
+
+    while((current = atomic_load(&counter)) < 81){
+        if(atomic_load(&errorDetected)){
+            printf("Error detected, exiting... ID: %lu\n", thisThread);
+            pthread_exit(NULL);
+        }else if(atomic_compare_exchange_weak(&counter, &current, current + 1)){
+            if(!(checkIfSolutionIsCorrect(((struct sudokuBoard*)solutionBoardPtr) -> board))){
+                if(atomic_compare_exchange_weak(&isInCancellationStatus, &status, true)){
+                    if(atomic_compare_exchange_weak(&errorDetected, &errorDetectedStatus, true));
+                    printf("Cancellation status: %d\n", isInCancellationStatus);
+                    printf("ThreadID: %lu detected a mistake, stopping all threads.\n", (unsigned long)thisThread);
+                    stopCreatingThreads = true;
                     printf("Exiting... : %lu\n", thisThread);
                     pthread_exit(NULL);
                 }else{

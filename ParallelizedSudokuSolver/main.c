@@ -1,9 +1,21 @@
+/*****************
+ * 
+ * Includes
+ * 
+ *****************/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
 #include <time.h>
 #include <pthread.h>
 #include <stdatomic.h>
+
+/*****************
+ * 
+ * Prototypes
+ * 
+ *****************/
 
 int setBoardEasy(int[9][9]);
 int setBoardMedium(int[9][9]);
@@ -13,11 +25,17 @@ bool solveSudokuBoard(int[9][9]);
 bool findEmptyLocation(int[9][9], int*, int*);
 bool checkIfValid(int[9][9], int, int, int);
 bool checkIfSolutionIsCorrect(int[9][9]);
-int setSolutionBoard(int[9][9]);
+int setSolutionBoard(int[9][9], int);
 void* checkIfSolutionIsCorrectWithThreadsCancel(void*);
 void* checkIfSolutionIsCorrectWithThreadsExit(void*);
 
-pthread_mutex_t lock;
+/***********************
+ * 
+ * Global variables
+ * 
+ ***********************/
+
+
 _Atomic int counter = 0;
 _Atomic pthread_t threadIDList[81] = {0};
 _Atomic bool isInCancellationStatus = false;
@@ -27,27 +45,35 @@ int createdThreads = 0;
 const int threads = 4;
 
 
+/*******************
+ * 
+ * Struct to be able to pass the board as a void*
+ * 
+ *******************/
+
 struct sudokuBoard {
     int board[9][9];
 };
+
+/******************
+ * 
+ * Functions
+ * 
+ ******************/
 
 int main(int agrc, char** argv){
 
     struct sudokuBoard solutionBoard;
 
     void* solutionBoardPtr = &solutionBoard;
-    
-    //int sudokuBoard[9][9] = {0};
 
-    setSolutionBoard(solutionBoard.board);
+    char* choice = "";
 
-    /*
-    clock_t start = clock();
-    if(checkIfSolutionIsCorrect(sudokuBoard)){
-        clock_t difference = clock() - start;
-    }else{
-        printf("The solution is not correct\n");
-    }*/
+    printf("Do you want to check your own solution (1), or use a hardcoded solution (2) ?");
+    fgets(choice, 2, stdin);
+    atoi(choice);
+
+    setSolutionBoard(solutionBoard.board, choice);
 
 
     if(threads > ((sizeof(solutionBoard.board[0])/sizeof(solutionBoard.board[0][0]))*(sizeof(solutionBoard.board)/sizeof(solutionBoard.board[0])))){
@@ -57,11 +83,14 @@ int main(int agrc, char** argv){
 
     pthread_t* threadptr[threads];
 
+
+    clock_t start = clock();
+
     for(int i = 0; i < threads; i++){
         if(!stopCreatingThreads){
             pthread_t thread;
             threadptr[i] = &thread;
-            pthread_create(&thread, NULL, checkIfSolutionIsCorrectWithThreadsCancel, solutionBoardPtr);
+            pthread_create(&thread, NULL, checkIfSolutionIsCorrectWithThreadsExit, solutionBoardPtr);
             printf("Created a thread with ID: %lu\n", thread);
             createdThreads++;
         }
@@ -70,12 +99,16 @@ int main(int agrc, char** argv){
     for(int i = 0; i < createdThreads; i++){
         pthread_join(*threadptr[i], NULL);
     }
+
+    clock_t difference = clock() - start;
     
 
     printf("Counter: %d\n", atomic_load(&counter));
 
     if(!errorDetected){
-        printf("The solution is correct\n");
+        printf("The solution is correct, it took %f ms to calculate with threads\n", (((float)difference*1000)/CLOCKS_PER_SEC));
+    }else{
+        printf("An error was detected and the solution is not correct\n");
     }
 
 
@@ -252,16 +285,27 @@ bool checkIfSolutionIsCorrect(int solutionBoard[9][9]){
     return true;
 }
 
-int setSolutionBoard(int sudokuBoard[9][9]){
-    int tempBoard[] = { 4, 3, 5, 7, 6, 8, 9, 1, 2, 
-                        2, 6, 9, 1, 3, 5, 4, 7, 8, 
-                        7, 8, 1, 2, 4, 9, 3, 5, 6, 
-                        1, 2, 3, 4, 5, 6, 7, 8, 9, 
-                        5, 9, 4, 8, 7, 1, 6, 2, 3, 
-                        6, 7, 8, 3, 9, 2, 1, 4, 5, 
-                        8, 5, 7, 9, 1, 3, 2, 6, 4, 
-                        9, 1, 2, 6, 8, 4, 5, 3, 7, 
-                        3, 4, 6, 5, 2, 7, 8, 9, 3 }; // Originalt 1, byttet ut med 3
+int setSolutionBoard(int sudokuBoard[9][9], int choice){
+
+    if(choice == 1){
+        char* tempBoard = "";
+        printf("Type your custom board underneath, type each number followed by a space from left to right (Do not press enter):\n");
+        fgets(tempBoard, 162, stdin); // CONTINUE HERE
+        
+    }else if(choice == 2){
+        int tempBoard[] = { 4, 3, 5, 7, 6, 8, 9, 1, 2, 
+                            2, 6, 9, 1, 3, 5, 4, 7, 8, 
+                            7, 8, 1, 2, 4, 9, 3, 5, 6, 
+                            1, 2, 3, 4, 5, 6, 7, 8, 9, 
+                            5, 9, 4, 8, 7, 1, 6, 2, 3, 
+                            6, 7, 8, 3, 9, 2, 1, 4, 5, 
+                            8, 5, 7, 9, 1, 3, 2, 6, 4, 
+                            9, 1, 2, 6, 8, 4, 5, 3, 7, 
+                            3, 4, 6, 5, 2, 7, 8, 9, 1 };
+    }else{
+        printf("Wrong argument into setSolutionBoard function\n");
+        return -1;
+    }
     int counter = 0;
     for(int i = 0; i < 9; i++){
         for(int j = 0; j < 9; j++){
@@ -369,8 +413,6 @@ void* checkIfSolutionIsCorrectWithThreadsExit(void* solutionBoardPtr){
             }
         }
     }
-
-
 
     return NULL;
 }

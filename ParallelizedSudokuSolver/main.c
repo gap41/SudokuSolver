@@ -285,38 +285,6 @@ bool checkIfSolutionIsCorrect(int solutionBoard[9][9]){
     return true;
 }
 
-int setSolutionBoard(int sudokuBoard[9][9], int choice){
-
-    if(choice == 1){
-        char* tempBoard = "";
-        printf("Type your custom board underneath, type each number followed by a space from left to right (Do not press enter):\n");
-        fgets(tempBoard, 162, stdin); // CONTINUE HERE
-        
-    }else if(choice == 2){
-        int tempBoard[] = { 4, 3, 5, 7, 6, 8, 9, 1, 2, 
-                            2, 6, 9, 1, 3, 5, 4, 7, 8, 
-                            7, 8, 1, 2, 4, 9, 3, 5, 6, 
-                            1, 2, 3, 4, 5, 6, 7, 8, 9, 
-                            5, 9, 4, 8, 7, 1, 6, 2, 3, 
-                            6, 7, 8, 3, 9, 2, 1, 4, 5, 
-                            8, 5, 7, 9, 1, 3, 2, 6, 4, 
-                            9, 1, 2, 6, 8, 4, 5, 3, 7, 
-                            3, 4, 6, 5, 2, 7, 8, 9, 1 };
-    }else{
-        printf("Wrong argument into setSolutionBoard function\n");
-        return -1;
-    }
-    int counter = 0;
-    for(int i = 0; i < 9; i++){
-        for(int j = 0; j < 9; j++){
-            sudokuBoard[i][j] = tempBoard[counter];
-            counter++;
-        }
-    }
-
-    return 0;   
-}
-
 void* checkIfSolutionIsCorrectWithThreadsCancel(void* solutionBoardPtr){
 
     pthread_t thisThread = pthread_self();

@@ -248,7 +248,7 @@ bool checkIfValid(int sudokuBoard[9][9], int row, int col, int num){
 
     //Check row
     for(int i = 0; i < 9; i++){
-        if((!i == col)){
+        if((!(i == col))){
             if(sudokuBoard[row][i] == num){
                 return false;
             }
@@ -257,7 +257,7 @@ bool checkIfValid(int sudokuBoard[9][9], int row, int col, int num){
 
     //Check column
     for(int i = 0; i < 9; i++){
-        if((!i == row)){
+        if((!(i == row))){
             if(sudokuBoard[i][col] == num){
                 return false;
             }
@@ -316,12 +316,33 @@ int setSolutionBoard(int sudokuBoard[9][9], int choice){
                             8, 5, 7, 9, 1, 3, 2, 6, 4, 
                             9, 1, 2, 6, 8, 4, 5, 3, 7, 
                             3, 4, 6, 5, 2, 7, 8, 9, 1 };
+
+        int tempBoard2[] = {9, 6, 3, 1, 7, 4, 2, 5, 8,
+                            1, 7, 8, 3, 2, 5, 6, 4, 9,
+                            2, 5, 4, 6, 8, 9, 7, 3, 1,
+                            8, 2, 1, 4, 3, 7, 5, 9, 6,
+                            4, 9, 6, 8, 5, 2, 3, 1, 7,
+                            7, 3, 5, 9, 6, 1, 8, 2, 4,
+                            5, 8, 9, 7, 1, 3, 4, 6, 2,
+                            3, 1, 7, 2, 4, 6, 9, 8, 5,
+                            6, 4, 2, 5, 9, 8, 1, 7, 3};
+                            
+        int tempBoard3[] = {5, 3, 4, 6, 7, 8, 9, 1, 2, 
+                            6, 7, 2, 1, 9, 5, 3, 4, 8, 
+                            1, 9, 8, 3, 4, 2, 5, 6, 7, 
+                            8, 5, 9, 7, 6, 1, 4, 2, 3, 
+                            4, 2, 6, 8, 5, 3, 7, 9, 1, 
+                            7, 1, 3, 9, 2, 4, 8, 5, 6, 
+                            9, 6, 1, 5, 3, 7, 2, 8, 4, 
+                            2, 8, 7, 4, 1, 9, 6, 3, 5, 
+                            3, 4, 5, 2, 8, 6, 1, 7, 9};
+
         int localCounter = 0;
 
         //Sets the board
         for(int i = 0; i < 9; i++){
             for(int j = 0; j < 9; j++){
-                sudokuBoard[i][j] = tempBoard[localCounter];
+                sudokuBoard[i][j] = tempBoard[localCounter]; // Change this to switch between hardcoded solutions
                 localCounter++;
             }
         }

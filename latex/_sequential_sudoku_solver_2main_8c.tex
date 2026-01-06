@@ -1,0 +1,94 @@
+\doxysection{Sequential\+Sudoku\+Solver/\+main.c File Reference}
+\hypertarget{_sequential_sudoku_solver_2main_8c}{}\label{_sequential_sudoku_solver_2main_8c}\index{SequentialSudokuSolver/main.c@{SequentialSudokuSolver/main.c}}
+{\ttfamily \+\#include $<$stdio.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdlib.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \+\#include $<$time.\+h$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_af8a10e2fb13b40b58b8bff5e5475c351}{set\+Board\+Easy}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_aa4515c1f36cbe741ff94672f1a7c5baa}{set\+Board\+Medium}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_a05c72938f2f68b903e8d0133746aad6c}{set\+Board\+Hard}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_a5621e6f203d5600518ecf00ddd20269a}{print\+Board}} (int\+[9]\+\+[9]\+)
+\item 
+bool \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_aa9b96be953e249f8027aaf94ba2a6313}{solve\+Sudoku\+Board}} (int\+[9]\+\+[9]\+)
+\item 
+bool \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_a47cc79ebcad67c39d26735ba86688e6e}{find\+Empty\+Location}} (int\+[9]\+\+[9]\+, int \texorpdfstring{$\ast$}{*}, int \texorpdfstring{$\ast$}{*})
+\item 
+bool \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_ab36ea5e9208e412f665049cda6a4c8b4}{check\+If\+Valid}} (int\+[9]\+\+[9]\+, int, int, int)
+\item 
+bool \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_a21ad59d2802c44ef0e13bebe4f40530f}{check\+If\+Solution\+Is\+Correct}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_a04d6df7d87aeab6b80e352392e9a8bcd}{set\+Solution\+Board}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_sequential_sudoku_solver_2main_8c_a51a9862f384ede11a978a2f1afa62380}{main}} (int agrc, char \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}argv)
+\end{DoxyCompactItemize}
+
+
+\label{doc-func-members}
+\Hypertarget{_sequential_sudoku_solver_2main_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{_sequential_sudoku_solver_2main_8c_a21ad59d2802c44ef0e13bebe4f40530f}\index{main.c@{main.c}!checkIfSolutionIsCorrect@{checkIfSolutionIsCorrect}}
+\index{checkIfSolutionIsCorrect@{checkIfSolutionIsCorrect}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{checkIfSolutionIsCorrect()}{checkIfSolutionIsCorrect()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_a21ad59d2802c44ef0e13bebe4f40530f} 
+bool check\+If\+Solution\+Is\+Correct (\begin{DoxyParamCaption}\item[{int}]{solution\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_ab36ea5e9208e412f665049cda6a4c8b4}\index{main.c@{main.c}!checkIfValid@{checkIfValid}}
+\index{checkIfValid@{checkIfValid}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{checkIfValid()}{checkIfValid()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_ab36ea5e9208e412f665049cda6a4c8b4} 
+bool check\+If\+Valid (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+, }\item[{int}]{row}{, }\item[{int}]{col}{, }\item[{int}]{num}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_a47cc79ebcad67c39d26735ba86688e6e}\index{main.c@{main.c}!findEmptyLocation@{findEmptyLocation}}
+\index{findEmptyLocation@{findEmptyLocation}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{findEmptyLocation()}{findEmptyLocation()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_a47cc79ebcad67c39d26735ba86688e6e} 
+bool find\+Empty\+Location (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+, }\item[{int \texorpdfstring{$\ast$}{*}}]{row}{, }\item[{int \texorpdfstring{$\ast$}{*}}]{col}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_a51a9862f384ede11a978a2f1afa62380}\index{main.c@{main.c}!main@{main}}
+\index{main@{main}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_a51a9862f384ede11a978a2f1afa62380} 
+int main (\begin{DoxyParamCaption}\item[{int}]{agrc}{, }\item[{char \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}}]{argv}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_a5621e6f203d5600518ecf00ddd20269a}\index{main.c@{main.c}!printBoard@{printBoard}}
+\index{printBoard@{printBoard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{printBoard()}{printBoard()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_a5621e6f203d5600518ecf00ddd20269a} 
+int print\+Board (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_af8a10e2fb13b40b58b8bff5e5475c351}\index{main.c@{main.c}!setBoardEasy@{setBoardEasy}}
+\index{setBoardEasy@{setBoardEasy}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setBoardEasy()}{setBoardEasy()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_af8a10e2fb13b40b58b8bff5e5475c351} 
+int set\+Board\+Easy (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_a05c72938f2f68b903e8d0133746aad6c}\index{main.c@{main.c}!setBoardHard@{setBoardHard}}
+\index{setBoardHard@{setBoardHard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setBoardHard()}{setBoardHard()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_a05c72938f2f68b903e8d0133746aad6c} 
+int set\+Board\+Hard (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_aa4515c1f36cbe741ff94672f1a7c5baa}\index{main.c@{main.c}!setBoardMedium@{setBoardMedium}}
+\index{setBoardMedium@{setBoardMedium}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setBoardMedium()}{setBoardMedium()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_aa4515c1f36cbe741ff94672f1a7c5baa} 
+int set\+Board\+Medium (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_a04d6df7d87aeab6b80e352392e9a8bcd}\index{main.c@{main.c}!setSolutionBoard@{setSolutionBoard}}
+\index{setSolutionBoard@{setSolutionBoard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setSolutionBoard()}{setSolutionBoard()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_a04d6df7d87aeab6b80e352392e9a8bcd} 
+int set\+Solution\+Board (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_sequential_sudoku_solver_2main_8c_aa9b96be953e249f8027aaf94ba2a6313}\index{main.c@{main.c}!solveSudokuBoard@{solveSudokuBoard}}
+\index{solveSudokuBoard@{solveSudokuBoard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{solveSudokuBoard()}{solveSudokuBoard()}}
+{\footnotesize\ttfamily \label{_sequential_sudoku_solver_2main_8c_aa9b96be953e249f8027aaf94ba2a6313} 
+bool solve\+Sudoku\+Board (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+

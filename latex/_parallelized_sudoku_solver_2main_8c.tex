@@ -1,0 +1,181 @@
+\doxysection{Parallelized\+Sudoku\+Solver/\+main.c File Reference}
+\hypertarget{_parallelized_sudoku_solver_2main_8c}{}\label{_parallelized_sudoku_solver_2main_8c}\index{ParallelizedSudokuSolver/main.c@{ParallelizedSudokuSolver/main.c}}
+{\ttfamily \+\#include $<$stdio.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdlib.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdbool.\+h$>$}\newline
+{\ttfamily \+\#include $<$time.\+h$>$}\newline
+{\ttfamily \+\#include $<$pthread.\+h$>$}\newline
+{\ttfamily \+\#include $<$stdatomic.\+h$>$}\newline
+\doxysubsubsection*{Data Structures}
+\begin{DoxyCompactItemize}
+\item 
+struct \doxymbox{\hyperlink{structsudoku_board}{sudoku\+Board}}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_af8a10e2fb13b40b58b8bff5e5475c351}{set\+Board\+Easy}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_aa4515c1f36cbe741ff94672f1a7c5baa}{set\+Board\+Medium}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a05c72938f2f68b903e8d0133746aad6c}{set\+Board\+Hard}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a5621e6f203d5600518ecf00ddd20269a}{print\+Board}} (int\+[9]\+\+[9]\+)
+\item 
+bool \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_aa9b96be953e249f8027aaf94ba2a6313}{solve\+Sudoku\+Board}} (int\+[9]\+\+[9]\+)
+\item 
+bool \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a47cc79ebcad67c39d26735ba86688e6e}{find\+Empty\+Location}} (int\+[9]\+\+[9]\+, int \texorpdfstring{$\ast$}{*}, int \texorpdfstring{$\ast$}{*})
+\item 
+bool \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_ab36ea5e9208e412f665049cda6a4c8b4}{check\+If\+Valid}} (int\+[9]\+\+[9]\+, int, int, int)
+\item 
+bool \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a21ad59d2802c44ef0e13bebe4f40530f}{check\+If\+Solution\+Is\+Correct}} (int\+[9]\+\+[9]\+)
+\item 
+int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_adbe5259f12d354407c3def09b5654076}{set\+Solution\+Board}} (int\+[9]\+\+[9]\+, int)
+\item 
+void \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a03206a79183a7fa3be9a111af2560fe8}{check\+If\+Solution\+Is\+Correct\+With\+Threads\+Cancel}} (void \texorpdfstring{$\ast$}{*})
+\item 
+void \texorpdfstring{$\ast$}{*} \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a5e67e2998d9db9e0b062a02c1a88cdf4}{check\+If\+Solution\+Is\+Correct\+With\+Threads\+Exit}} (void \texorpdfstring{$\ast$}{*})
+\item 
+int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a51a9862f384ede11a978a2f1afa62380}{main}} (int agrc, char \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}argv)
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\+\_\+\+Atomic int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_af6d744400633bca476ead1dfd6e68ae9}{counter}} = 0
+\item 
+\+\_\+\+Atomic pthread\+\_\+t \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a832a0d7e8f35792ceb7a1602effada56}{thread\+IDList}} \+[81]\+ = \{0\}
+\item 
+\+\_\+\+Atomic bool \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a42ad65e7d902fbdd7326adbda4593539}{is\+In\+Cancellation\+Status}} = false
+\item 
+\+\_\+\+Atomic bool \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a92f7c359652ab0d63c858173eebd72b9}{error\+Detected}} = false
+\item 
+bool \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a33da6fa7af005479f8c4436b84b3b375}{stop\+Creating\+Threads}} = false
+\item 
+int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a16da9dad557b5a3200f80f256409f24c}{created\+Threads}} = 0
+\item 
+const int \doxymbox{\hyperlink{_parallelized_sudoku_solver_2main_8c_a5919e280a68eed1e88f8c99c7fb92dea}{threads}} = 4
+\end{DoxyCompactItemize}
+
+
+\label{doc-func-members}
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a21ad59d2802c44ef0e13bebe4f40530f}\index{main.c@{main.c}!checkIfSolutionIsCorrect@{checkIfSolutionIsCorrect}}
+\index{checkIfSolutionIsCorrect@{checkIfSolutionIsCorrect}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{checkIfSolutionIsCorrect()}{checkIfSolutionIsCorrect()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a21ad59d2802c44ef0e13bebe4f40530f} 
+bool check\+If\+Solution\+Is\+Correct (\begin{DoxyParamCaption}\item[{int}]{solution\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a03206a79183a7fa3be9a111af2560fe8}\index{main.c@{main.c}!checkIfSolutionIsCorrectWithThreadsCancel@{checkIfSolutionIsCorrectWithThreadsCancel}}
+\index{checkIfSolutionIsCorrectWithThreadsCancel@{checkIfSolutionIsCorrectWithThreadsCancel}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{checkIfSolutionIsCorrectWithThreadsCancel()}{checkIfSolutionIsCorrectWithThreadsCancel()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a03206a79183a7fa3be9a111af2560fe8} 
+void \texorpdfstring{$\ast$}{*} check\+If\+Solution\+Is\+Correct\+With\+Threads\+Cancel (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{solution\+Board\+Ptr}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a5e67e2998d9db9e0b062a02c1a88cdf4}\index{main.c@{main.c}!checkIfSolutionIsCorrectWithThreadsExit@{checkIfSolutionIsCorrectWithThreadsExit}}
+\index{checkIfSolutionIsCorrectWithThreadsExit@{checkIfSolutionIsCorrectWithThreadsExit}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{checkIfSolutionIsCorrectWithThreadsExit()}{checkIfSolutionIsCorrectWithThreadsExit()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a5e67e2998d9db9e0b062a02c1a88cdf4} 
+void \texorpdfstring{$\ast$}{*} check\+If\+Solution\+Is\+Correct\+With\+Threads\+Exit (\begin{DoxyParamCaption}\item[{void \texorpdfstring{$\ast$}{*}}]{solution\+Board\+Ptr}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_ab36ea5e9208e412f665049cda6a4c8b4}\index{main.c@{main.c}!checkIfValid@{checkIfValid}}
+\index{checkIfValid@{checkIfValid}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{checkIfValid()}{checkIfValid()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_ab36ea5e9208e412f665049cda6a4c8b4} 
+bool check\+If\+Valid (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+, }\item[{int}]{row}{, }\item[{int}]{col}{, }\item[{int}]{num}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a47cc79ebcad67c39d26735ba86688e6e}\index{main.c@{main.c}!findEmptyLocation@{findEmptyLocation}}
+\index{findEmptyLocation@{findEmptyLocation}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{findEmptyLocation()}{findEmptyLocation()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a47cc79ebcad67c39d26735ba86688e6e} 
+bool find\+Empty\+Location (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+, }\item[{int \texorpdfstring{$\ast$}{*}}]{row}{, }\item[{int \texorpdfstring{$\ast$}{*}}]{col}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a51a9862f384ede11a978a2f1afa62380}\index{main.c@{main.c}!main@{main}}
+\index{main@{main}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a51a9862f384ede11a978a2f1afa62380} 
+int main (\begin{DoxyParamCaption}\item[{int}]{agrc}{, }\item[{char \texorpdfstring{$\ast$}{*}\texorpdfstring{$\ast$}{*}}]{argv}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a5621e6f203d5600518ecf00ddd20269a}\index{main.c@{main.c}!printBoard@{printBoard}}
+\index{printBoard@{printBoard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{printBoard()}{printBoard()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a5621e6f203d5600518ecf00ddd20269a} 
+int print\+Board (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_af8a10e2fb13b40b58b8bff5e5475c351}\index{main.c@{main.c}!setBoardEasy@{setBoardEasy}}
+\index{setBoardEasy@{setBoardEasy}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setBoardEasy()}{setBoardEasy()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_af8a10e2fb13b40b58b8bff5e5475c351} 
+int set\+Board\+Easy (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a05c72938f2f68b903e8d0133746aad6c}\index{main.c@{main.c}!setBoardHard@{setBoardHard}}
+\index{setBoardHard@{setBoardHard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setBoardHard()}{setBoardHard()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a05c72938f2f68b903e8d0133746aad6c} 
+int set\+Board\+Hard (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_aa4515c1f36cbe741ff94672f1a7c5baa}\index{main.c@{main.c}!setBoardMedium@{setBoardMedium}}
+\index{setBoardMedium@{setBoardMedium}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setBoardMedium()}{setBoardMedium()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_aa4515c1f36cbe741ff94672f1a7c5baa} 
+int set\+Board\+Medium (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_adbe5259f12d354407c3def09b5654076}\index{main.c@{main.c}!setSolutionBoard@{setSolutionBoard}}
+\index{setSolutionBoard@{setSolutionBoard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{setSolutionBoard()}{setSolutionBoard()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_adbe5259f12d354407c3def09b5654076} 
+int set\+Solution\+Board (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+, }\item[{int}]{choice}{}\end{DoxyParamCaption})}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_aa9b96be953e249f8027aaf94ba2a6313}\index{main.c@{main.c}!solveSudokuBoard@{solveSudokuBoard}}
+\index{solveSudokuBoard@{solveSudokuBoard}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{solveSudokuBoard()}{solveSudokuBoard()}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_aa9b96be953e249f8027aaf94ba2a6313} 
+bool solve\+Sudoku\+Board (\begin{DoxyParamCaption}\item[{int}]{sudoku\+Board}{\+[9]\+\+[9]\+}\end{DoxyParamCaption})}
+
+
+
+\label{doc-var-members}
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_doc-var-members}
+\doxysubsection{Variable Documentation}
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_af6d744400633bca476ead1dfd6e68ae9}\index{main.c@{main.c}!counter@{counter}}
+\index{counter@{counter}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{counter}{counter}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_af6d744400633bca476ead1dfd6e68ae9} 
+\+\_\+\+Atomic int counter = 0}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a16da9dad557b5a3200f80f256409f24c}\index{main.c@{main.c}!createdThreads@{createdThreads}}
+\index{createdThreads@{createdThreads}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{createdThreads}{createdThreads}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a16da9dad557b5a3200f80f256409f24c} 
+int created\+Threads = 0}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a92f7c359652ab0d63c858173eebd72b9}\index{main.c@{main.c}!errorDetected@{errorDetected}}
+\index{errorDetected@{errorDetected}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{errorDetected}{errorDetected}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a92f7c359652ab0d63c858173eebd72b9} 
+\+\_\+\+Atomic bool error\+Detected = false}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a42ad65e7d902fbdd7326adbda4593539}\index{main.c@{main.c}!isInCancellationStatus@{isInCancellationStatus}}
+\index{isInCancellationStatus@{isInCancellationStatus}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{isInCancellationStatus}{isInCancellationStatus}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a42ad65e7d902fbdd7326adbda4593539} 
+\+\_\+\+Atomic bool is\+In\+Cancellation\+Status = false}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a33da6fa7af005479f8c4436b84b3b375}\index{main.c@{main.c}!stopCreatingThreads@{stopCreatingThreads}}
+\index{stopCreatingThreads@{stopCreatingThreads}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{stopCreatingThreads}{stopCreatingThreads}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a33da6fa7af005479f8c4436b84b3b375} 
+bool stop\+Creating\+Threads = false}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a832a0d7e8f35792ceb7a1602effada56}\index{main.c@{main.c}!threadIDList@{threadIDList}}
+\index{threadIDList@{threadIDList}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{threadIDList}{threadIDList}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a832a0d7e8f35792ceb7a1602effada56} 
+\+\_\+\+Atomic pthread\+\_\+t thread\+IDList\+[81]\+ = \{0\}}
+
+\Hypertarget{_parallelized_sudoku_solver_2main_8c_a5919e280a68eed1e88f8c99c7fb92dea}\index{main.c@{main.c}!threads@{threads}}
+\index{threads@{threads}!main.c@{main.c}}
+\doxysubsubsection{\texorpdfstring{threads}{threads}}
+{\footnotesize\ttfamily \label{_parallelized_sudoku_solver_2main_8c_a5919e280a68eed1e88f8c99c7fb92dea} 
+const int threads = 4}
+
